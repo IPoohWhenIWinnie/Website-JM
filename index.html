@@ -4,6 +4,16 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>JONASMAERZ – Portfolio</title>
+<script>
+  /* Apply the saved theme (or the system preference) before first paint to avoid a flash */
+  (function () {
+    var saved = null;
+    try { saved = localStorage.getItem('theme'); } catch (e) {}
+    var dark = saved ? saved === 'dark'
+                     : window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    if (dark) document.documentElement.setAttribute('data-theme', 'dark');
+  }());
+</script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -14,11 +24,24 @@
   --gray: #888;
   --light: #e4e4e4;
   --bg: #f5f5f5;
+  --placeholder: #d5d5d5;
+  --on-dark: #ffffff;   /* text over the hero video – stays white in both themes */
   --sans: 'Inter', -apple-system, sans-serif;
+}
+
+/* Dark theme: --black is the text colour and --white the page colour, so swapping them flips the site */
+html[data-theme="dark"] {
+  --black: #f2f2f2;
+  --white: #0d0d0d;
+  --gray: #9a9a9a;
+  --light: #2a2a2a;
+  --bg: #161616;
+  --placeholder: #222;
 }
 
 html { scroll-behavior: smooth; }
 body { font-family: var(--sans); background: var(--white); color: var(--black); overflow-x: hidden; }
+body, #work, #resume, #skills, #contact { transition: background-color .4s ease, color .4s ease; }
 
 /* ══════════════════════════════════
    NAV  (no Services link)
@@ -37,18 +60,36 @@ nav.nav-scrolled {
 }
 .nav-logo {
   font-size: .85rem; font-weight: 700; letter-spacing: .12em;
-  text-transform: uppercase; text-decoration: none; color: var(--white);
+  text-transform: uppercase; text-decoration: none; color: var(--on-dark);
   transition: color .4s ease;
 }
 nav.nav-scrolled .nav-logo { color: var(--black); }
+.nav-right { display: flex; align-items: center; gap: 2.4rem; }
 .nav-links { display: flex; gap: 2.4rem; list-style: none; }
 .nav-links a {
   font-size: .72rem; font-weight: 500; letter-spacing: .12em;
-  text-transform: uppercase; text-decoration: none; color: var(--white);
+  text-transform: uppercase; text-decoration: none; color: var(--on-dark);
   transition: opacity .2s, color .4s ease;
 }
 nav.nav-scrolled .nav-links a { color: var(--black); }
 .nav-links a:hover { opacity: .4; }
+
+/* Theme toggle (sun / moon) */
+.theme-toggle {
+  position: relative; z-index: 400;
+  display: flex; align-items: center; justify-content: center;
+  width: 22px; height: 22px; padding: 0;
+  background: none; border: none; cursor: pointer;
+  color: var(--on-dark);
+  transition: opacity .2s, color .4s ease;
+}
+.theme-toggle:hover { opacity: .4; }
+.theme-toggle svg { width: 16px; height: 16px; display: block; }
+nav.nav-scrolled .theme-toggle,
+nav.menu-open .theme-toggle { color: var(--black); }
+.theme-toggle .icon-moon { display: none; }
+html[data-theme="dark"] .theme-toggle .icon-sun  { display: none; }
+html[data-theme="dark"] .theme-toggle .icon-moon { display: block; }
 
 /* ══════════════════════════════════
    HERO
@@ -62,7 +103,7 @@ nav.nav-scrolled .nav-links a { color: var(--black); }
   position: absolute; inset: 0;
   width: 100%; height: 100%; object-fit: cover;
 }
-.hero-content { position: relative; z-index: 2; text-align: center; color: var(--white); }
+.hero-content { position: relative; z-index: 2; text-align: center; color: var(--on-dark); }
 .hero-name-first {
   display: block;
   font-size: clamp(5rem, 13vw, 12rem);
@@ -76,7 +117,7 @@ nav.nav-scrolled .nav-links a { color: var(--black); }
 .hero-available {
   display: inline-flex; align-items: center; gap: .55rem;
   font-size: .72rem; font-weight: 500; letter-spacing: .18em;
-  text-transform: uppercase; color: var(--white);
+  text-transform: uppercase; color: var(--on-dark);
 }
 .hero-available::before {
   content: ''; width: 8px; height: 8px; border-radius: 50%;
@@ -116,13 +157,13 @@ nav.nav-scrolled .nav-links a { color: var(--black); }
 }
 
 .work-grid {
-  display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 1.5rem;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.5rem 1.5rem;
 }
 /* outer link is NOT a block-level href – make card title the link target */
 .work-card { text-decoration: none; color: var(--black); display: block; }
 
 .work-card-img {
-  position: relative; background: #d5d5d5;
+  position: relative; background: var(--placeholder);
   aspect-ratio: 3/3.6; overflow: hidden; margin-bottom: .75rem;
 }
 .work-card-img > img {
@@ -153,71 +194,6 @@ nav.nav-scrolled .nav-links a { color: var(--black); }
   font-size: .65rem; font-weight: 500; letter-spacing: .14em;
   text-transform: uppercase; color: var(--gray);
 }
-
-/* ══════════════════════════════════
-   PORTFOLIO PANELS (scrollable)
-══════════════════════════════════ */
-#portfolio { background: var(--white); }
-
-.service-panel {
-  display: grid; grid-template-columns: 1fr 1fr;
-  min-height: 90vh; border-top: 1px solid var(--light); position: relative;
-}
-.service-left {
-  padding: 4rem 3rem;
-  display: flex; flex-direction: column; justify-content: space-between;
-}
-/* number + title: black */
-.service-num {
-  font-size: .75rem; font-weight: 600; letter-spacing: .1em; color: var(--black); margin-bottom: .4rem;
-}
-.service-name {
-  font-size: clamp(2.4rem, 5vw, 4rem);
-  font-weight: 800; letter-spacing: -.04em; text-transform: uppercase; line-height: 1;
-  color: var(--black);
-}
-/* list: greyed */
-.service-list {
-  list-style: none; margin-top: auto; padding-top: 3rem;
-  font-size: .82rem; line-height: 2.1; color: var(--gray);
-}
-/* description: bolder, black */
-.service-desc {
-  font-size: 1rem; font-weight: 600; line-height: 1.65;
-  color: var(--black); margin-top: 2rem; max-width: 560px;
-}
-
-/* arrows – top-right of panel (left text side), won't overlap image */
-.service-nav {
-  position: absolute; top: 2.5rem; right: calc(50% + 2rem);
-  display: flex; gap: .7rem; z-index: 10;
-}
-.service-arrow {
-  width: 38px; height: 38px; border: 1.5px solid currentColor; border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  cursor: pointer; font-size: .9rem; color: var(--black);
-  background: transparent; transition: background .2s, color .2s; user-select: none;
-}
-.service-arrow:hover:not(.disabled) { background: var(--black); color: var(--white); }
-.service-arrow.disabled { color: #ccc; border-color: #ccc; cursor: default; pointer-events: none; }
-
-/* right: image pane */
-.service-right { position: relative; overflow: hidden; background: #d5d5d5; }
-.service-right > img {
-  width: 100%; height: 100%; object-fit: cover; display: block; position: absolute; inset: 0;
-}
-/* Behance badge inside service panel – bottom-right of image, respects left-text padding */
-.service-behance {
-  position: absolute; bottom: 3rem; right: 3rem;
-  width: 32px; height: 32px; border-radius: 7px;
-  background: transparent; border: 1.5px solid #fff;
-  display: flex; align-items: center; justify-content: center;
-  text-decoration: none; color: #fff;
-  transition: background .2s, border-color .2s, transform .15s; z-index: 10;
-}
-.service-behance:hover { background: #053eff; border-color: #053eff; color: #fff; transform: scale(1.1); }
-.service-behance svg, .service-behance img { width: 17px; height: 17px; fill: currentColor; display: block; }
-.service-behance img { filter: brightness(0) invert(1); }
 
 /* ══════════════════════════════════
    SHARED section title
@@ -301,7 +277,7 @@ nav.nav-scrolled .nav-links a { color: var(--black); }
 .skill-tools img { width: 23px; height: 23px; object-fit: contain; }
 
 .skill-images { display: grid; grid-template-columns: repeat(2,1fr); gap: 1.5rem; }
-.skill-img-wrap { background: #d5d5d5; aspect-ratio: 4/3; overflow: hidden; }
+.skill-img-wrap { background: var(--placeholder); aspect-ratio: 4/3; overflow: hidden; }
 .skill-img-wrap img {
   width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s ease;
 }
@@ -348,7 +324,7 @@ nav.nav-scrolled .nav-links a { color: var(--black); }
   display: block;
   width: 22px;
   height: 1.5px;
-  background: var(--white);
+  background: var(--on-dark);
   transition: transform .3s ease, opacity .3s ease, background .4s ease;
 }
 nav.nav-scrolled .nav-burger span { background: var(--black); }
@@ -362,6 +338,7 @@ nav.menu-open .nav-burger span:nth-child(3) { transform: translateY(-6.5px) rota
 ══════════════════════════════════ */
 @media (max-width: 860px) {
   nav { padding: 1rem 1.4rem; }
+  .nav-right { gap: 1.2rem; }
   .nav-burger { display: flex; }
   .nav-links {
     position: fixed;
@@ -380,9 +357,6 @@ nav.menu-open .nav-burger span:nth-child(3) { transform: translateY(-6.5px) rota
   .nav-links a { color: var(--black) !important; font-size: 1.2rem; }
   #hero, #work, #resume, #skills, #contact { padding-left: 1.4rem; padding-right: 1.4rem; }
   .work-grid { grid-template-columns: repeat(2,1fr); }
-  .service-panel { grid-template-columns: 1fr; }
-  .service-right { height: 55vw; }
-  .service-nav { right: 1.4rem; top: 1.4rem; }
   #resume { padding-top: 4rem; padding-bottom: 4rem; }
   #skills  { padding-top: 4rem; padding-bottom: 4rem; }
   .accordion-header { grid-template-columns: 1fr 28px; }
@@ -414,14 +388,25 @@ nav.menu-open .nav-burger span:nth-child(3) { transform: translateY(-6.5px) rota
 <!-- ═══ NAV ═══ -->
 <nav>
   <a class="nav-logo" href="#hero">JONASMAERZ</a>
-  <ul class="nav-links">
-    <li><a href="#hero">Home</a></li>
-    <li><a href="#work">Work</a></li>
-    <li><a href="#resume">Resume</a></li>
-    <li><a href="#skills">Skills</a></li>
-    <li><a href="#contact">Contact</a></li>
-  </ul>
-  <button class="nav-burger" aria-label="Menu"><span></span><span></span><span></span></button>
+  <div class="nav-right">
+    <button class="theme-toggle" type="button" aria-label="Switch to dark mode">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.2"/>
+        <path d="M12 2v2.2M12 19.8V22M4.93 4.93l1.56 1.56M17.51 17.51l1.56 1.56M2 12h2.2M19.8 12H22M4.93 19.07l1.56-1.56M17.51 6.49l1.56-1.56"/>
+      </svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/>
+      </svg>
+    </button>
+    <ul class="nav-links">
+      <li><a href="#hero">Home</a></li>
+      <li><a href="#work">Work</a></li>
+      <li><a href="#resume">Resume</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <button class="nav-burger" aria-label="Menu"><span></span><span></span><span></span></button>
+  </div>
 </nav>
 
 <!-- ═══ HERO ═══ -->
@@ -502,12 +487,65 @@ nav.menu-open .nav-burger span:nth-child(3) { transform: translateY(-6.5px) rota
       </div>
     </div>
 
-  </div>
-</section>
+    <!-- ── Row 2 (placeholder copies – update content later) ── -->
 
-<!-- ═══ PORTFOLIO PANELS ═══ -->
-<section id="portfolio">
-  <div id="service-panels"></div>
+    <!-- Card 5 -->
+    <div class="work-card">
+      <div class="work-card-img">
+        <img src="content/my-latest-work/01/image.jpg" alt="Square Lightbox"/>
+        <a class="behance-badge" href="https://www.behance.net/" target="_blank" rel="noopener" title="View on Behance" onclick="event.stopPropagation()">
+          <img src="content/Assets/Icons/link-icon.png" alt="Behance"/>
+        </a>
+      </div>
+      <div class="work-card-meta">
+        <span class="work-card-title">Square Lightbox</span>
+        <span class="work-card-cat">Branding</span>
+      </div>
+    </div>
+
+    <!-- Card 6 -->
+    <div class="work-card">
+      <div class="work-card-img">
+        <img src="content/my-latest-work/02/image.png" alt="Plastic Pouch"/>
+        <a class="behance-badge" href="https://www.behance.net/" target="_blank" rel="noopener" title="View on Behance" onclick="event.stopPropagation()">
+          <img src="content/Assets/Icons/link-icon.png" alt="Behance"/>
+        </a>
+      </div>
+      <div class="work-card-meta">
+        <span class="work-card-title">Plastic Pouch</span>
+        <span class="work-card-cat">Mockup</span>
+      </div>
+    </div>
+
+    <!-- Card 7 -->
+    <div class="work-card">
+      <div class="work-card-img">
+        <img src="content/my-latest-work/03/image.png" alt="Open Magazine"/>
+        <a class="behance-badge" href="https://www.behance.net/" target="_blank" rel="noopener" title="View on Behance" onclick="event.stopPropagation()">
+          <img src="content/Assets/Icons/link-icon.png" alt="Behance"/>
+        </a>
+      </div>
+      <div class="work-card-meta">
+        <span class="work-card-title">Open Magazine</span>
+        <span class="work-card-cat">Branding</span>
+      </div>
+    </div>
+
+    <!-- Card 8 -->
+    <div class="work-card">
+      <div class="work-card-img">
+        <img src="content/my-latest-work/04/image.png" alt="Newspaper"/>
+        <a class="behance-badge" href="https://www.behance.net/" target="_blank" rel="noopener" title="View on Behance" onclick="event.stopPropagation()">
+          <img src="content/Assets/Icons/link-icon.png" alt="Behance"/>
+        </a>
+      </div>
+      <div class="work-card-meta">
+        <span class="work-card-title">Newspaper</span>
+        <span class="work-card-cat">Mockup</span>
+      </div>
+    </div>
+
+  </div>
 </section>
 
 <!-- ═══ RESUME ═══ -->
@@ -710,9 +748,6 @@ nav.menu-open .nav-burger span:nth-child(3) { transform: translateY(-6.5px) rota
 
 <!-- ═══ JAVASCRIPT ═══ -->
 <script>
-/* ── Behance logo shorthand ── */
-const BH_SVG = `<img src="content/Assets/Icons/link-icon.png" alt="Behance"/>`;
-
 /* ── Nav: transparent over hero, solid once past it ── */
 /* ── Scroll arrow: fades out as soon as user scrolls ── */
 (function () {
@@ -740,6 +775,26 @@ const BH_SVG = `<img src="content/Assets/Icons/link-icon.png" alt="Behance"/>`;
   updateNav();
 }());
 
+/* ── Theme toggle: sun = light mode, moon = dark mode ── */
+(function () {
+  const root   = document.documentElement;
+  const toggle = document.querySelector('.theme-toggle');
+
+  function syncLabel() {
+    const dark = root.getAttribute('data-theme') === 'dark';
+    toggle.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+  }
+
+  toggle.addEventListener('click', () => {
+    const dark = root.getAttribute('data-theme') !== 'dark';
+    if (dark) root.setAttribute('data-theme', 'dark');
+    else      root.removeAttribute('data-theme');
+    try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (e) {}
+    syncLabel();
+  });
+  syncLabel();
+}());
+
 /* ── Auto jpg→png fallback for content images ── */
 function imgFallback(img) {
   img.addEventListener('error', function handler() {
@@ -754,76 +809,6 @@ function imgFallback(img) {
 document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('.work-card-img > img, .skill-img-wrap img').forEach(imgFallback);
 });
-
-/* ── Portfolio panel data ── */
-const panels = [
-  {
-    num:'01', name:'Branding',
-    list:['Logo Design','Brand Strategy Development','Brand positioning','Branding Consistency','Brand values','Brand Purpose'],
-    desc:"A branding involves creating and managing a company's identity and image to establish a strong market presence and connections.",
-    img:'content/Slides/01/image.jpg',
-    behance:'https://www.behance.net/'
-  },
-  {
-    num:'02', name:'Animation',
-    list:['2D Animation','Motion Graphics','Character Animation','3D Animation','Explainer Videos','Logo Animation'],
-    desc:"Animation is a dynamic and creative occupation that involves bringing characters and stories to life through the art of visual storytelling.",
-    img:'content/Slides/02/image.jpg',
-    behance:'https://www.behance.net/'
-  },
-  {
-    num:'03', name:'UI / UX',
-    list:['App Development','Accessibility','Prototyping','Responsive design','Feedback mechanisms','Information architecture'],
-    desc:"UX designers concentrate on the overall experience, conducting user research, creating personas, and developing wireframes and prototypes.",
-    img:'content/Slides/03/image.jpg',
-    behance:'https://www.behance.net/'
-  },
-  {
-    num:'04', name:'Product',
-    list:['Prototyping','Simplicity','Consistency','Usability','Defining the product','Aesthetics'],
-    desc:"Product design involves the process of creating a new product with a focus on its functionality, aesthetics, and user experience.",
-    img:'content/Slides/04/image.jpg',
-    behance:'https://www.behance.net/'
-  }
-];
-
-let cur = 0;
-
-function renderPanel(idx) {
-  const p = panels[idx];
-  const prevDis = idx === 0 ? 'disabled' : '';
-  const nextDis = idx === panels.length - 1 ? 'disabled' : '';
-  document.getElementById('service-panels').innerHTML = `
-    <div class="service-panel">
-      <div class="service-left">
-        <div>
-          <div class="service-num">${p.num}</div>
-          <h3 class="service-name">${p.name}</h3>
-        </div>
-        <ul class="service-list">${p.list.map(l=>`<li>${l}</li>`).join('')}</ul>
-        <p class="service-desc">${p.desc}</p>
-      </div>
-      <div class="service-right">
-        <img src="${p.img}" alt="${p.name}"/>
-        <a class="service-behance" href="${p.behance}" target="_blank" rel="noopener" title="View on Behance">${BH_SVG}</a>
-      </div>
-      <div class="service-nav">
-        <button class="service-arrow ${prevDis}" onclick="changePanel(-1)">&#8249;</button>
-        <button class="service-arrow ${nextDis}" onclick="changePanel(1)">&#8250;</button>
-      </div>
-    </div>`;
-  const panelImg = document.querySelector('.service-right > img');
-  if (panelImg) imgFallback(panelImg);
-}
-
-function changePanel(dir) {
-  const next = cur + dir;
-  if (next < 0 || next >= panels.length) return;
-  cur = next;
-  renderPanel(cur);
-}
-
-renderPanel(0);
 
 /* ── Unified accordion: one open at a time ── */
 function closeItem(item, bodySel, togSel) {
@@ -902,22 +887,6 @@ document.querySelectorAll('.skill-item.open').forEach(item => {
     navEl.classList.remove('menu-open');
     navLinks.classList.remove('open');
   }));
-
-  /* first service panel text – fires once on first scroll, not on arrow press */
-  const panelTextEls = document.querySelectorAll('#service-panels .service-left > *');
-  panelTextEls.forEach((el, i) => {
-    el.classList.add('acc-anim-pending');
-    el.style.setProperty('--acc-stagger', (i * 0.1) + 's');
-  });
-  const panelObs = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      entry.target.classList.remove('acc-anim-pending');
-      entry.target.classList.add('acc-anim-enter');
-      panelObs.unobserve(entry.target);
-    });
-  }, { threshold: 0.12 });
-  panelTextEls.forEach(el => panelObs.observe(el));
 }());
 </script>
 </body>
