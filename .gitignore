@@ -1,0 +1,7 @@
+# Original project videos stay local (GitHub rejects files over 100 MB).
+# The site only loads the smaller copies in each project's web/ folder, which are still pushed.
+content/my-latest-work/*/*.mp4
+content/my-latest-work/*/*.mov
+content/my-latest-work/*/*.m4v
+content/my-latest-work/*/*.webm
+content/my-latest-work/*/*.mkv
